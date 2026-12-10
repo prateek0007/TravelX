@@ -142,6 +142,7 @@ function App() {
         <nav className="nav-links">
           <a className="active" href="#home">Flights</a>
           <a href="#why-travelx">Why TravelX</a>
+          <a href="#admin">Admin</a>
         </nav>
 
         <div className="nav-right">

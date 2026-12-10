@@ -139,3 +139,33 @@ def test_booking_returns_travel_date():
 
     assert response.status_code == 200
     assert response.json()["travel_date"] == TOMORROW
+
+
+def test_list_bookings_requires_key():
+    assert client.get("/bookings/").status_code == 401
+    assert client.get(
+        "/bookings/", headers={"X-Admin-Key": "wrong"}
+    ).status_code == 401
+
+
+def test_list_bookings_with_key():
+    client.post(
+        "/bookings/",
+        json={
+            "flight_id": 3,
+            "passenger_name": "Listed Passenger",
+            "passenger_email": "listed@example.com",
+            "seats": 2,
+            "travel_date": TOMORROW
+        }
+    )
+
+    response = client.get("/bookings/", headers={"X-Admin-Key": "test-admin-key"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["count"] == len(data["bookings"])
+    newest = data["bookings"][0]
+    assert newest["passenger_name"] == "Listed Passenger"
+    assert newest["flight"]["airline"] == "Vistara"
+    assert newest["total_price"] == 4800 * 2
