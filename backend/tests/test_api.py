@@ -1,9 +1,13 @@
 
+from datetime import date, timedelta
+
 from fastapi.testclient import TestClient
 
 from app.main import app
 
 client = TestClient(app)
+
+TOMORROW = (date.today() + timedelta(days=1)).isoformat()
 
 
 def test_home():
@@ -43,7 +47,8 @@ def test_booking_validation():
             "flight_id": 1,
             "passenger_name": "Prateek Mall",
             "passenger_email": "prateek@example.com",
-            "seats": 2
+            "seats": 2,
+            "travel_date": TOMORROW
         }
     )
 
@@ -58,8 +63,79 @@ def test_invalid_booking():
             "flight_id": 1,
             "passenger_name": "Prateek Mall",
             "passenger_email": "prateek@example.com",
-            "seats": 10
+            "seats": 10,
+            "travel_date": TOMORROW
         }
     )
 
     assert response.status_code == 422
+
+
+def test_booking_unknown_flight():
+    response = client.post(
+        "/bookings/",
+        json={
+            "flight_id": 999,
+            "passenger_name": "Prateek Mall",
+            "passenger_email": "prateek@example.com",
+            "seats": 1,
+            "travel_date": TOMORROW
+        }
+    )
+
+    assert response.status_code == 404
+
+
+def test_booking_is_saved():
+    from app.models import Booking
+    from tests.conftest import TestingSessionLocal
+
+    response = client.post(
+        "/bookings/",
+        json={
+            "flight_id": 2,
+            "passenger_name": "Saved Passenger",
+            "passenger_email": "saved@example.com",
+            "seats": 3,
+            "travel_date": TOMORROW
+        }
+    )
+    booking_id = response.json()["booking_id"]
+
+    with TestingSessionLocal() as db:
+        saved = db.get(Booking, booking_id)
+
+    assert saved is not None
+    assert saved.seats == 3
+    assert saved.flight_id == 2
+
+
+def test_booking_past_date_rejected():
+    response = client.post(
+        "/bookings/",
+        json={
+            "flight_id": 1,
+            "passenger_name": "Prateek Mall",
+            "passenger_email": "prateek@example.com",
+            "seats": 1,
+            "travel_date": (date.today() - timedelta(days=1)).isoformat()
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_booking_returns_travel_date():
+    response = client.post(
+        "/bookings/",
+        json={
+            "flight_id": 1,
+            "passenger_name": "Prateek Mall",
+            "passenger_email": "prateek@example.com",
+            "seats": 1,
+            "travel_date": TOMORROW
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json()["travel_date"] == TOMORROW

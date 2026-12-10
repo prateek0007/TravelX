@@ -1,55 +1,42 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
-from fastapi import APIRouter
+from app.database import get_db
+from app.models import Flight
 
 router = APIRouter(
     prefix="/flights",
     tags=["Flights"]
 )
 
-# Temporary sample data
-flights = [
-    {
-        "id": 1,
-        "airline": "IndiGo",
-        "origin": "Delhi",
-        "destination": "Bangalore",
-        "price": 4500
-    },
-    {
-        "id": 2,
-        "airline": "Air India",
-        "origin": "Mumbai",
-        "destination": "Delhi",
-        "price": 5200
-    },
-    {
-        "id": 3,
-        "airline": "Vistara",
-        "origin": "Delhi",
-        "destination": "Mumbai",
-        "price": 4800
-    }
-]
-
 
 @router.get("/")
 def search_flights(
     origin: str | None = None,
-    destination: str | None = None
+    destination: str | None = None,
+    db: Session = Depends(get_db)
 ):
-    results = flights
+    query = select(Flight).order_by(Flight.id)
 
     if origin:
-        results = [
-            flight for flight in results
-            if flight["origin"].lower() == origin.lower()
-        ]
+        query = query.where(func.lower(Flight.origin) == origin.strip().lower())
 
     if destination:
-        results = [
-            flight for flight in results
-            if flight["destination"].lower() == destination.lower()
-        ]
+        query = query.where(
+            func.lower(Flight.destination) == destination.strip().lower()
+        )
+
+    results = [
+        {
+            "id": flight.id,
+            "airline": flight.airline,
+            "origin": flight.origin,
+            "destination": flight.destination,
+            "price": flight.price
+        }
+        for flight in db.scalars(query)
+    ]
 
     return {
         "count": len(results),

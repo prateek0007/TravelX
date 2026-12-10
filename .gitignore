@@ -26,3 +26,8 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Frontend local environment
+frontend/.env.local
+.env.*
+!.env.example
