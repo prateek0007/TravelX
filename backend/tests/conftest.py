@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import get_db
 from app.main import app
 from app.database import Base
-from app.seed import seed_flights
+from app.seed import seed_all
 
 os.environ["ADMIN_API_KEY"] = "test-admin-key"
 
@@ -35,6 +35,6 @@ app.dependency_overrides[get_db] = override_get_db
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_db():
     Base.metadata.create_all(bind=test_engine)
-    seed_flights(test_engine)
+    seed_all(test_engine)
     yield
     test_engine.dispose()

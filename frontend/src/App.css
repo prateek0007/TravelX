@@ -190,6 +190,7 @@ a {
 }
 
 .hero h1 {
+  color: white;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(34px, 4.5vw, 56px);
   letter-spacing: -2.4px;
@@ -221,6 +222,35 @@ a {
   padding: 30px;
   border-radius: 17px;
   box-shadow: 0 15px 55px rgba(27, 50, 88, .12);
+}
+
+.service-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.service-tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 9px;
+  color: #68758b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.service-tabs a:hover {
+  background: #f3f6fb;
+}
+
+.service-tabs a.active {
+  background: #eef5ff;
+  color: #1769e0;
 }
 
 .search-heading,
@@ -849,6 +879,19 @@ a {
     padding: 0 5%;
   }
 
+  .nav-links {
+    gap: 18px;
+  }
+
+  .nav-links a,
+  .login-button {
+    white-space: nowrap;
+  }
+
+  .nav-support {
+    display: none;
+  }
+
   .search-section,
   .results-section,
   .benefits-section {
@@ -936,6 +979,20 @@ a {
     margin-top: -57px;
     padding: 21px 16px;
     border-radius: 13px;
+  }
+
+  .service-tabs {
+    gap: 4px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+  }
+
+  .service-tabs a {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 4px;
+    font-size: 12px;
   }
 
   .search-heading h2 {

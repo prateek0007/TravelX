@@ -3,7 +3,7 @@ from fastapi import FastAPI, status
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import flights, bookings
+from app.routers import bookings, flights, hotels, vehicles
 
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -11,13 +11,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from contextlib import asynccontextmanager
 
 from app.database import engine
-from app.seed import run_migrations, seed_flights
+from app.seed import run_migrations, seed_all
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     run_migrations()
-    seed_flights(engine)
+    seed_all(engine)
     yield
 
 
@@ -57,6 +57,8 @@ def health_check():
 
 app.include_router(flights.router)
 app.include_router(bookings.router)
+app.include_router(hotels.router)
+app.include_router(vehicles.router)
 
 
 @app.get("/health/db")

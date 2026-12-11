@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./AdminBookings.css";
+import { apiRequest } from "./utils.js";
 
-const API_URL = import.meta.env.VITE_API_BASE_URL;
 const KEY_STORAGE = "travelx-admin-key";
 
 function formatDate(isoDate) {
@@ -21,12 +21,60 @@ function formatDateTime(isoDateTime) {
   });
 }
 
+// What each tab loads and shows. `cells` returns one [main text, small text] pair
+// per column, and `units` is what the second number above the table counts.
+const TABS = {
+  flights: {
+    label: "Flights",
+    path: "/bookings/",
+    unitsLabel: "SEATS BOOKED",
+    units: (b) => b.seats,
+    columns: ["Passenger", "Flight", "Travel date", "Seats"],
+    cells: (b) => [
+      [b.passenger_name, b.passenger_email],
+      [b.flight.airline, `${b.flight.origin} → ${b.flight.destination}`],
+      [formatDate(b.travel_date)],
+      [b.seats]
+    ]
+  },
+  hotels: {
+    label: "Hotels",
+    path: "/hotels/bookings/",
+    unitsLabel: "ROOMS BOOKED",
+    units: (b) => b.rooms,
+    columns: ["Guest", "Hotel", "Check-in", "Check-out", "Rooms"],
+    cells: (b) => [
+      [b.guest_name, b.guest_email],
+      [b.hotel.name, b.hotel.city],
+      [formatDate(b.check_in)],
+      [formatDate(b.check_out)],
+      [b.rooms, `${b.guests} guest(s)`]
+    ]
+  },
+  vehicles: {
+    label: "Cars & bikes",
+    path: "/vehicles/bookings/",
+    unitsLabel: "VEHICLES BOOKED",
+    units: () => 1,
+    columns: ["Driver", "Vehicle", "Licence", "Pickup", "Return"],
+    cells: (b) => [
+      [b.customer_name, b.customer_email],
+      [b.vehicle.name, `${b.vehicle.type === "car" ? "Car" : "Bike"}, ${b.vehicle.city}`],
+      [b.licence_number],
+      [formatDate(b.pickup_date)],
+      [formatDate(b.return_date)]
+    ]
+  }
+};
+
 function AdminBookings() {
   // Kept for this browser tab only; it is cleared when the tab is closed.
   const [adminKey, setAdminKey] = useState(
     () => sessionStorage.getItem(KEY_STORAGE) || ""
   );
-  const [bookings, setBookings] = useState(null);
+  const [tab, setTab] = useState("flights");
+  // The bookings for every tab, by tab name.
+  const [allBookings, setAllBookings] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -35,19 +83,17 @@ function AdminBookings() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/bookings/`, {
-        headers: { "X-Admin-Key": key }
-      });
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(data?.detail || `Could not load bookings. API status: ${response.status}`);
-      }
+      const entries = await Promise.all(
+        Object.entries(TABS).map(async ([name, { path }]) => {
+          const data = await apiRequest(path, { headers: { "X-Admin-Key": key } });
+          return [name, data.bookings];
+        })
+      );
 
       sessionStorage.setItem(KEY_STORAGE, key);
-      setBookings(data.bookings);
+      setAllBookings(Object.fromEntries(entries));
     } catch (err) {
-      setBookings(null);
+      setAllBookings(null);
       if (err.message === "Invalid admin key") {
         sessionStorage.removeItem(KEY_STORAGE);
       }
@@ -65,11 +111,13 @@ function AdminBookings() {
   function signOut() {
     sessionStorage.removeItem(KEY_STORAGE);
     setAdminKey("");
-    setBookings(null);
+    setAllBookings(null);
     setError("");
   }
 
-  const totalSeats = bookings?.reduce((sum, booking) => sum + booking.seats, 0) ?? 0;
+  const current = TABS[tab];
+  const bookings = allBookings?.[tab];
+  const totalUnits = bookings?.reduce((sum, booking) => sum + current.units(booking), 0) ?? 0;
   const totalRevenue = bookings?.reduce((sum, booking) => sum + booking.total_price, 0) ?? 0;
 
   return (
@@ -135,17 +183,31 @@ function AdminBookings() {
 
         {bookings && (
           <>
+            <div className="admin-tabs">
+              {Object.entries(TABS).map(([name, { label }]) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={name === tab ? "active" : ""}
+                  aria-pressed={name === tab}
+                  onClick={() => setTab(name)}
+                >
+                  {label} ({allBookings[name].length})
+                </button>
+              ))}
+            </div>
+
             <div className="admin-stats">
               <div>
                 <span className="summary-label">BOOKINGS</span>
                 <strong>{bookings.length}</strong>
               </div>
               <div>
-                <span className="summary-label">SEATS BOOKED</span>
-                <strong>{totalSeats}</strong>
+                <span className="summary-label">{current.unitsLabel}</span>
+                <strong>{totalUnits}</strong>
               </div>
               <div>
-                <span className="summary-label">TOTAL FARE</span>
+                <span className="summary-label">TOTAL VALUE</span>
                 <strong>₹{totalRevenue.toLocaleString("en-IN")}</strong>
               </div>
             </div>
@@ -157,10 +219,7 @@ function AdminBookings() {
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th>Passenger</th>
-                      <th>Flight</th>
-                      <th>Travel date</th>
-                      <th>Seats</th>
+                      {current.columns.map((column) => <th key={column}>{column}</th>)}
                       <th>Total</th>
                       <th>Status</th>
                       <th>Booked at</th>
@@ -169,18 +228,12 @@ function AdminBookings() {
                   <tbody>
                     {bookings.map((booking) => (
                       <tr key={booking.booking_id}>
-                        <td>
-                          <strong>{booking.passenger_name}</strong>
-                          <span>{booking.passenger_email}</span>
-                        </td>
-                        <td>
-                          <strong>{booking.flight.airline}</strong>
-                          <span>
-                            {booking.flight.origin} → {booking.flight.destination}
-                          </span>
-                        </td>
-                        <td>{formatDate(booking.travel_date)}</td>
-                        <td>{booking.seats}</td>
+                        {current.cells(booking).map(([main, small], index) => (
+                          <td key={current.columns[index]}>
+                            {small ? <strong>{main}</strong> : main}
+                            {small && <span>{small}</span>}
+                          </td>
+                        ))}
                         <td>₹{booking.total_price.toLocaleString("en-IN")}</td>
                         <td>
                           <span className="status-pill">{booking.status}</span>

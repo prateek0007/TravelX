@@ -117,6 +117,29 @@
   box-shadow: 0 0 0 3px rgba(23, 105, 224, .12);
 }
 
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.admin-tabs button {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: #68758b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-tabs button.active {
+  border-color: var(--primary);
+  background: #edf5ff;
+  color: var(--primary);
+}
+
 .admin-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
