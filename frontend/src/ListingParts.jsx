@@ -1,4 +1,5 @@
 import "./Listings.css";
+import { SendOff } from "./Scene.jsx";
 
 // Pieces shared by the hotel and rental pages.
 
@@ -85,12 +86,12 @@ export function Results({ listings, icon, noun, title, subtitle, welcome, childr
 }
 
 export function ListingCard({
-  icon, name, caption, details, price, priceUnit, left, blocked, selected, onSelect
+  art, name, caption, details, price, priceUnit, left, blocked, selected, onSelect
 }) {
   return (
     <article className="flight-card">
       <div className="airline-info">
-        <div className="airline-logo" aria-hidden="true">{icon}</div>
+        <div className="airline-logo art-tile">{art}</div>
         <div>
           <h3>{name}</h3>
           <span>{caption}</span>
@@ -123,9 +124,10 @@ export function ListingCard({
   );
 }
 
-// `summary` is a list of [label, value]. `confirmed` replaces the form once booked.
+// `summary` is a list of [label, value]. `confirmed` replaces the form once booked,
+// with `art` animated above it (see SendOff for `kind`).
 export function BookingPanel({
-  listings, title, summary, confirmed, formClass = "", onSubmit, children
+  listings, title, summary, confirmed, kind, art, formClass = "", onSubmit, children
 }) {
   return (
     <section className="booking-panel">
@@ -152,6 +154,8 @@ export function BookingPanel({
           </div>
         ))}
       </div>
+
+      {listings.confirmation && <SendOff kind={kind}>{art}</SendOff>}
 
       {listings.confirmation ? (
         <div className="booking-confirmation" role="status">

@@ -21,5 +21,54 @@ services:
       timeout: 5s
       retries: 5
 
+  # nginx.conf in the frontend forwards to http://api:8000, so keep this name.
+  api:
+    build: ./backend
+    image: travelx-api
+    container_name: travelx-api
+    restart: unless-stopped
+
+    # Provides ADMIN_API_KEY.
+    env_file: ./backend/.env
+
+    # Replaces the DATABASE_URL in backend/.env: inside a container the database
+    # is at "postgres", not 127.0.0.1. The address is left empty on purpose, so
+    # the Postgres driver reads the PG* values. Unlike a URL, they work with
+    # special characters such as "@" in the password.
+    environment:
+      DATABASE_URL: postgresql+psycopg://
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: travelx-frontend
+    container_name: travelx-frontend
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    # Waits for the health check in backend/Dockerfile.
+    depends_on:
+      api:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 volumes:
   travelx_postgres_data:

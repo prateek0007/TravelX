@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HotelArt } from "./Art.jsx";
 import Layout, { ServiceTabs } from "./Layout.jsx";
 import {
   BookingPanel, CitySelect, Field, ListingCard, PersonFields, Results
@@ -126,7 +127,7 @@ function Hotels() {
           {listings.items.map((hotel) => (
             <ListingCard
               key={hotel.id}
-              icon="🏨"
+              art={<HotelArt stars={hotel.stars} />}
               name={hotel.name}
               caption={`${"★".repeat(hotel.stars)} · ${hotel.area}, ${hotel.city}`}
               details={[
@@ -164,6 +165,8 @@ function Hotels() {
               `${plural(confirmation.nights, "night")} from ${formatDate(confirmation.check_in)}. ` +
               `Total ₹${formatPrice(confirmation.total_price)}.`
             )}
+            kind="stay"
+            art={<HotelArt stars={selected.stars} />}
             onSubmit={bookHotel}
           >
             <PersonFields

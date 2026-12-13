@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { VehicleArt } from "./Art.jsx";
 import Layout, { ServiceTabs } from "./Layout.jsx";
 import {
   BookingPanel, CitySelect, Field, ListingCard, PersonFields, Results
@@ -109,7 +110,7 @@ function Rentals({ type }) {
           {listings.items.map((vehicle) => (
             <ListingCard
               key={vehicle.id}
-              icon={icon}
+              art={<VehicleArt vehicle={vehicle} />}
               name={vehicle.name}
               caption={`${vehicle.category} · ${vehicle.city}`}
               details={[plural(vehicle.seats, "seat"), vehicle.transmission, vehicle.fuel]}
@@ -147,6 +148,8 @@ function Rentals({ type }) {
               `Total ₹${formatPrice(confirmation.total_price)}. ` +
               "Please bring your driving licence to the pickup."
             )}
+            kind="drive"
+            art={<VehicleArt vehicle={selected} />}
             formClass="driver-form"
             onSubmit={bookVehicle}
           >

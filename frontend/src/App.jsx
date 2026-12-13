@@ -1,6 +1,8 @@
 
 import { useState } from "react";
+import { PlaneArt } from "./Art.jsx";
 import Layout, { ServiceTabs } from "./Layout.jsx";
+import { SendOff } from "./Scene.jsx";
 import { apiRequest, formatDate, formatPrice, getLocalToday, postJson } from "./utils.js";
 
 function App() {
@@ -324,6 +326,8 @@ function App() {
                 </strong>
               </div>
             </div>
+
+            {confirmation && <SendOff kind="fly"><PlaneArt /></SendOff>}
 
             {confirmation ? (
               <div className="booking-confirmation" role="status">

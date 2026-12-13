@@ -150,16 +150,12 @@ a {
   position: relative;
   display: flex;
   align-items: center;
-  background:
-    linear-gradient(90deg, rgba(8, 24, 51, .88), rgba(8, 24, 51, .38)),
-    url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1800&q=85')
-    center 48% / cover;
+  background: #16386b;
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(9, 25, 48, .16), transparent);
 }
 
 .hero-content {
@@ -957,7 +953,6 @@ a {
 
   .hero {
     min-height: 325px;
-    background-position: center;
   }
 
   .hero-content {

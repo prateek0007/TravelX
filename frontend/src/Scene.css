@@ -1,0 +1,282 @@
+/* The animated scenes behind the headline, and the drawings on result cards. */
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wheel,
+.palm-leaves {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hero .hero-content {
+  padding-bottom: 165px;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scene-home { background: linear-gradient(#1c5fb8, #6fb2ee 70%, #cfe6fb); }
+.scene-hotels { background: linear-gradient(#0d1533, #34366b 60%, #a8617f); }
+.scene-cars { background: linear-gradient(#2a7bcb, #8cc5f2 65%, #e3f1fb); }
+.scene-bikes { background: linear-gradient(#3a2560, #c4566b 48%, #ffb36b 72%); }
+
+/* Keeps the white headline readable on every sky. */
+.hero .hero-overlay {
+  background: linear-gradient(90deg, rgba(8, 24, 51, .78), rgba(8, 24, 51, .5) 42%, transparent 68%);
+}
+
+/* SCENERY */
+
+.strip {
+  position: absolute;
+  left: 0;
+  width: calc(100% + var(--tile));
+  animation: scroll-left var(--seconds) linear infinite;
+}
+
+.sun,
+.moon,
+.star {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.sun {
+  top: 36px;
+  right: 9%;
+  width: 84px;
+  height: 84px;
+  background: #fff2c2;
+  box-shadow: 0 0 70px 26px rgba(255, 236, 170, .6);
+}
+
+.sun.sunset {
+  top: 120px;
+  right: 22%;
+  width: 130px;
+  height: 130px;
+  background: #ffd98a;
+  box-shadow: 0 0 90px 40px rgba(255, 190, 110, .55);
+}
+
+.moon {
+  top: 40px;
+  right: 6%;
+  width: 54px;
+  height: 54px;
+  background: #fdf3d3;
+  box-shadow: 0 0 45px 12px rgba(253, 243, 211, .35);
+}
+
+.star {
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  animation: twinkle 3.2s ease-in-out var(--delay) infinite alternate;
+}
+
+.skyline {
+  position: absolute;
+  bottom: 95px;
+  width: 100%;
+  height: 170px;
+}
+
+.ground,
+.road {
+  position: absolute;
+  inset: auto 0 0;
+  height: 118px;
+}
+
+.ground { background: linear-gradient(#26304f, #1a2138); }
+.road { background: linear-gradient(#59657a 0 4px, #39445a 4px); }
+
+/* THE STARS OF EACH SCENE */
+
+.vehicle {
+  position: absolute;
+  right: 5%;
+  width: 40%;
+  max-width: 460px;
+}
+
+.vehicle.plane {
+  bottom: 165px;
+  animation: take-off 2.2s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.vehicle.car {
+  bottom: 84px;
+  animation: drive-in 1.7s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.vehicle.motorbike {
+  bottom: 84px;
+  width: 29%;
+  max-width: 320px;
+  right: 10%;
+  animation: drive-in 1.7s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.bob { animation: bob 5s ease-in-out infinite alternate; }
+
+.scene .wheel { animation: spin .55s linear infinite; }
+.vehicle.car .art-body { animation: rumble .38s ease-in-out infinite alternate; }
+.vehicle.motorbike .art-body { animation: rumble .26s ease-in-out infinite alternate; }
+
+.blink { animation: twinkle .7s steps(2, jump-none) infinite alternate; }
+
+.hotel-group {
+  position: absolute;
+  right: 5%;
+  bottom: 104px;
+  display: flex;
+  align-items: flex-end;
+  width: 40%;
+  max-width: 430px;
+  animation: rise 1.1s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.hotel-group .art { flex: 1 1 74%; min-width: 0; }
+.hotel-group .palm { flex: 0 0 15%; }
+
+.palm-leaves {
+  transform-origin: center bottom;
+  animation: sway 3.5s ease-in-out infinite alternate;
+}
+
+.scene .lit { animation: light-up 9s ease-in-out calc(.6s + var(--delay)) infinite both; }
+.hotel-sign text { animation: neon 5s linear infinite; }
+
+/* The taxi drives past the hotel, waits out of sight, and comes round again. */
+.vehicle.taxi {
+  right: auto;
+  left: 0;
+  bottom: 74px;
+  width: 130px;
+  animation: drive-past 11s linear 1.2s infinite both;
+}
+
+/* BOOKING CONFIRMED */
+
+.send-off {
+  position: relative;
+  height: 130px;
+  margin-top: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(#8cc5f2, #e3f1fb);
+}
+
+.send-off.drive::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 26px;
+  background: #39445a;
+}
+
+.send-off.stay { background: linear-gradient(#141c42, #6b4a78); }
+
+.send-off-art {
+  position: absolute;
+  z-index: 1;
+  bottom: 10px;
+  left: 50%;
+  width: 190px;
+  margin-left: -95px;
+}
+
+.send-off.fly .send-off-art { bottom: 26px; animation: fly-off 5s ease-in-out infinite both; }
+.send-off.drive .send-off-art { animation: drive-off 5s ease-in-out infinite both; }
+.send-off.drive .wheel { animation: spin .6s linear infinite; }
+.send-off.stay .send-off-art { bottom: 0; width: 150px; margin-left: -75px; }
+.send-off.stay .lit { animation: light-up 7s ease-in-out var(--delay) infinite both; }
+
+/* RESULT CARDS */
+
+.airline-logo.art-tile {
+  flex-shrink: 0;
+  width: 96px;
+  height: 68px;
+  padding: 7px;
+  background: linear-gradient(#e4effd, #f6f9fe);
+}
+
+.art-tile .art {
+  width: 100%;
+  height: 100%;
+}
+
+.flight-card:hover .art-tile .wheel { animation: spin .7s linear infinite; }
+
+.flight-list .flight-card {
+  animation: card-in .45s ease-out backwards;
+}
+
+.flight-list .flight-card:nth-child(2) { animation-delay: .07s; }
+.flight-list .flight-card:nth-child(3) { animation-delay: .14s; }
+.flight-list .flight-card:nth-child(n + 4) { animation-delay: .21s; }
+
+/* MOVEMENTS ("spin" is in App.css) */
+
+@keyframes scroll-left { to { transform: translateX(calc(-1 * var(--tile))); } }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .2; } }
+@keyframes bob { from { transform: translateY(-9px) rotate(-3deg); } to { transform: translateY(9px) rotate(-1deg); } }
+@keyframes rumble { to { transform: translateY(-1.6px); } }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes take-off { from { transform: translate(-110vw, 160px) rotate(-12deg); } }
+@keyframes drive-in { from { transform: translateX(-110vw); } }
+@keyframes drive-past { from { transform: translateX(-150px); } 70%, to { transform: translateX(1300px); } }
+@keyframes drive-off { from { transform: translateX(-700px); } 40%, 60% { transform: translateX(0); } to { transform: translateX(700px); } }
+@keyframes fly-off { from { transform: translate(-700px, 40px) rotate(-6deg); } to { transform: translate(700px, -50px) rotate(-6deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(70px); } }
+@keyframes light-up { 0%, 100% { opacity: 0; } 12%, 85% { opacity: 1; } }
+@keyframes neon { 0%, 45%, 49%, 53%, 100% { opacity: 1; } 47%, 51% { opacity: .35; } }
+@keyframes card-in { from { opacity: 0; transform: translateY(16px); } }
+
+@media (max-width: 1000px) {
+  .hero .hero-content > p { max-width: 48%; }
+}
+
+/* On phones the headline fills the width, so the picture goes below it. */
+@media (max-width: 650px) {
+  .hero .hero-content { padding-bottom: 270px; }
+  .hero .hero-content > p { max-width: 320px; }
+
+  .hero .hero-overlay {
+    background: linear-gradient(rgba(8, 24, 51, .72), rgba(8, 24, 51, .5) 48%, transparent 66%);
+  }
+
+  .vehicle { width: 72%; right: 14%; }
+  .vehicle.plane { bottom: 135px; }
+  .vehicle.motorbike { width: 48%; right: 26%; }
+  .hotel-group { width: 58%; right: 21%; }
+  .vehicle.taxi { width: 90px; }
+  .sun { top: auto; bottom: 230px; width: 56px; height: 56px; }
+  .sun.sunset { top: auto; bottom: 170px; width: 90px; height: 90px; }
+  .moon { top: auto; bottom: 250px; width: 36px; height: 36px; }
+
+  .airline-logo.art-tile { width: 84px; height: 58px; }
+}
+
+/* Some people get dizzy from movement and turn it off in their system settings. */
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .send-off *,
+  .flight-card,
+  .flight-card .wheel {
+    animation: none !important;
+  }
+
+  .vehicle.taxi { left: 48%; }
+}
